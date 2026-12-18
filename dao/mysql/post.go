@@ -79,6 +79,57 @@ func GetPostListByKeyWord(keyWord string, page, size int64) (postList []*models.
 	return
 }
 
+// GetPostIDsByAuthor 获取用户发布的帖子 ID（按发布时间倒序）
+func GetPostIDsByAuthor(userID, page, size int64) (ids []int64, err error) {
+	if page < 1 {
+		page = 1
+	}
+	if size < 1 {
+		size = 10
+	}
+	sqlStr := `select post_id from post
+	where author_id = ? and status = 1
+	order by create_time desc
+	limit ? offset ?`
+	ids = make([]int64, 0, size)
+	err = db.Select(&ids, sqlStr, userID, size, (page-1)*size)
+	return
+}
+
+// GetCollectedPostIDs 获取用户收藏的帖子 ID（按收藏时间倒序）
+func GetCollectedPostIDs(userID, page, size int64) (ids []int64, err error) {
+	if page < 1 {
+		page = 1
+	}
+	if size < 1 {
+		size = 10
+	}
+	sqlStr := `select post_id from post_collect
+	where user_id = ?
+	order by create_time desc
+	limit ? offset ?`
+	ids = make([]int64, 0, size)
+	err = db.Select(&ids, sqlStr, userID, size, (page-1)*size)
+	return
+}
+
+// GetLikedPostIDs 获取用户点赞的帖子 ID（按点赞时间倒序）
+func GetLikedPostIDs(userID, page, size int64) (ids []int64, err error) {
+	if page < 1 {
+		page = 1
+	}
+	if size < 1 {
+		size = 10
+	}
+	sqlStr := `select post_id from post_like
+	where user_id = ?
+	order by create_time desc
+	limit ? offset ?`
+	ids = make([]int64, 0, size)
+	err = db.Select(&ids, sqlStr, userID, size, (page-1)*size)
+	return
+}
+
 // GetPostUserRelation 获取帖子与当前用户的点赞、收藏、评论关系 [停用，改用redis]
 func GetPostUserRelation(postID, userID int64) (isLiked, isCollected bool, err error) {
 	var count int

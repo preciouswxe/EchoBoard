@@ -76,6 +76,7 @@ func GetPostById(postID, userID int64) (data *models.ApiPostDetail, err error) {
 	// 拼接并返回数据
 	data = &models.ApiPostDetail{
 		AuthorName:      user.Username,
+			AuthorAvatar:    user.Avatar,
 		IsLiked:         isLiked,
 		IsCollected:     isCollected,
 		Post:            post,
@@ -106,6 +107,7 @@ func GetPostList(page, size int64) (data []*models.ApiPostDetail, err error) {
 		// 拼接
 		postdetail := &models.ApiPostDetail{
 			AuthorName:      user.Username,
+			AuthorAvatar:    user.Avatar,
 			Post:            post,
 			CommunityDetail: communityDetail,
 		}
@@ -167,6 +169,7 @@ func GetPostList2(p *models.ParamPostList, userID int64) (data []*models.ApiPost
 
 		postDetail := &models.ApiPostDetail{
 			AuthorName:      user.Username,
+			AuthorAvatar:    user.Avatar,
 			IsLiked:         isLiked,
 			IsCollected:     isCollected,
 			Post:            post,
@@ -228,6 +231,7 @@ func GetCommunityPostList(p *models.ParamPostList, userID int64) (data []*models
 
 		postDetail := &models.ApiPostDetail{
 			AuthorName:      user.Username,
+			AuthorAvatar:    user.Avatar,
 			IsLiked:         isLiked,
 			IsCollected:     isCollected,
 			Post:            post,
@@ -359,6 +363,7 @@ func getPostDetailsByIDs(postIDs []int64, userID int64) ([]*models.ApiPostDetail
 
 		postDetail := &models.ApiPostDetail{
 			AuthorName:      user.Username,
+			AuthorAvatar:    user.Avatar,
 			Post:            post,
 			IsLiked:         isLiked,
 			IsCollected:     isCollected,
@@ -396,6 +401,7 @@ func GetPostListBySearchByLike(p *models.ParamSearchPostList) (data []*models.Ap
 		// 拼接
 		postDetail := &models.ApiPostDetail{
 			AuthorName:      user.Username,
+			AuthorAvatar:    user.Avatar,
 			Post:            post,
 			CommunityDetail: communityDetail,
 		}
@@ -404,4 +410,31 @@ func GetPostListBySearchByLike(p *models.ParamSearchPostList) (data []*models.Ap
 	}
 
 	return
+}
+
+// GetUserPosts 获取指定用户发布的帖子详情
+func GetUserPosts(userID, page, size int64) ([]*models.ApiPostDetail, error) {
+	ids, err := mysql.GetPostIDsByAuthor(userID, page, size)
+	if err != nil {
+		return nil, err
+	}
+	return getPostDetailsByIDs(ids, userID)
+}
+
+// GetUserCollectedPosts 获取指定用户收藏的帖子详情
+func GetUserCollectedPosts(userID, page, size int64) ([]*models.ApiPostDetail, error) {
+	ids, err := mysql.GetCollectedPostIDs(userID, page, size)
+	if err != nil {
+		return nil, err
+	}
+	return getPostDetailsByIDs(ids, userID)
+}
+
+// GetUserLikedPosts 获取指定用户点赞的帖子详情
+func GetUserLikedPosts(userID, page, size int64) ([]*models.ApiPostDetail, error) {
+	ids, err := mysql.GetLikedPostIDs(userID, page, size)
+	if err != nil {
+		return nil, err
+	}
+	return getPostDetailsByIDs(ids, userID)
 }

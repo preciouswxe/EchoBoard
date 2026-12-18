@@ -55,6 +55,14 @@ func UploadHandler(c *gin.Context) {
 		return
 	}
 	mediaType := mediaTypeByExt(ext)
+
+	// 头像单独目录，且只允许图片
+	uploadType := c.DefaultPostForm("type", "post")
+	if uploadType == "avatar" && mediaType != "image" {
+		ResponseErrorWithMsg(c, CodeInvalidParam, "头像只能是图片")
+		return
+	}
+
 	maxSize := int64(5 << 20) // 图片 5MB
 	if mediaType == "video" {
 		maxSize = 50 << 20 // 视频 50MB
@@ -91,7 +99,11 @@ func UploadHandler(c *gin.Context) {
 		ResponseError(c, CodeServerBusy)
 		return
 	}
-	objectKey := fmt.Sprintf("uploads/%d%s", snowflake.GenID(), ext)
+	dir := "uploads"
+	if uploadType == "avatar" {
+		dir = "avatars"
+	}
+	objectKey := fmt.Sprintf("%s/%d%s", dir, snowflake.GenID(), ext)
 	url, err := oss.Upload(objectKey, src)
 	if err != nil {
 		zap.L().Error("upload: oss upload failed", zap.Error(err))

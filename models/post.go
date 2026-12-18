@@ -34,6 +34,7 @@ type Comment struct {
 // ApiPostDetail 帖子详情接口的结构体
 type ApiPostDetail struct {
 	AuthorName       string             `json:"author_name"`
+	AuthorAvatar     string             `json:"author_avatar"`
 	IsLiked          bool               `json:"is_liked"` // 当前用户是否已点赞
 	IsCollected      bool               `json:"is_collected"` // 当前用户是否已收藏
 	*Post                               // 嵌入帖子结构体

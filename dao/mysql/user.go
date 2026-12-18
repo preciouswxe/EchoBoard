@@ -4,6 +4,7 @@ import (
 	"crypto/md5"
 	"database/sql"
 	"encoding/hex"
+
 	"github.com/preciouswxe/EchoBoard_backend/models"
 )
 
@@ -68,7 +69,27 @@ func Login(user *models.User) error {
 // GetUserById 根据用户 id 获取用户信息
 func GetUserById(uid int64) (user *models.User, err error) {
 	user = new(models.User)
-	sqlStr := `select user_id, username from user where user_id = ?`
+	sqlStr := `select user_id, username, avatar from user where user_id = ?`
 	err = db.Get(user, sqlStr, uid)
 	return
+}
+
+// GetUserProfile 查询用户个人资料
+func GetUserProfile(userID int64) (p *models.UserProfile, err error) {
+	p = new(models.UserProfile)
+	sqlStr := `select user_id, username, avatar, bio from user where user_id = ?`
+	if err = db.Get(p, sqlStr, userID); err != nil {
+		if err == sql.ErrNoRows {
+			return nil, ErrorUserNotExist
+		}
+		return nil, err
+	}
+	return p, nil
+}
+
+// UpdateUserProfile 更新个人资料
+func UpdateUserProfile(userID int64, p *models.ParamUpdateUserProfile) error {
+	sqlStr := `update user set avatar = ?, bio = ? where user_id = ?`
+	_, err := db.Exec(sqlStr, p.Avatar, p.Bio, userID)
+	return err
 }

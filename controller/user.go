@@ -3,6 +3,8 @@ package controller
 import (
 	"errors"
 	"fmt"
+	"strconv"
+
 	"github.com/gin-gonic/gin"
 	"github.com/go-playground/validator/v10"
 	"github.com/preciouswxe/EchoBoard_backend/dao/mysql"
@@ -166,4 +168,160 @@ func LogoutHandler(c *gin.Context) {
 	}
 	// 3. 返回成功
 	ResponseSuccess(c, nil)
+}
+
+// UserProfileHandler 获取指定用户的个人资料
+// @Summary 获取用户个人资料
+// @Description 根据路径中的用户 ID 获取用户个人资料
+// @Tags 用户相关接口
+// @Accept application/json
+// @Produce application/json
+// @Param Authorization header string true "Bearer 用户 token 令牌"
+// @Param id path int true "用户ID"
+// @Security ApiKeyAuth
+// @Success 200 {object} _ResponseCommon
+// @Router /api/v1/user/{id} [get]
+func UserProfileHandler(c *gin.Context) {
+	userID, err := strconv.ParseInt(c.Param("id"), 10, 64)
+	if err != nil {
+		ResponseError(c, CodeInvalidParam)
+		return
+	}
+	p, err := logic.GetUserProfile(userID)
+	if err != nil {
+		zap.L().Error("logic.GetUserProfile failed", zap.Error(err))
+		if errors.Is(err, mysql.ErrorUserNotExist) {
+			ResponseError(c, CodeUserNotExist)
+			return
+		}
+		ResponseError(c, CodeServerBusy)
+		return
+	}
+	ResponseSuccess(c, p)
+}
+
+// UpdateProfileHandler
+// @Summary 更新用户个人资料
+// @Description 更新用户个人资料
+// @Tags 用户相关接口
+// @Accept application/json
+// @Produce application/json
+// @Param Authorization header string true "Bearer 用户 token 令牌"
+// @Security ApiKeyAuth
+// @Success 200 {object} _ResponseCommon
+// @Router /api/v1/profile [put]
+func UpdateProfileHandler(c *gin.Context) {
+	userID, err := GetCurrentUser(c)
+	if err != nil {
+		ResponseError(c, CodeNeedLogin)
+		return
+	}
+	p := new(models.ParamUpdateUserProfile)
+	if err := c.ShouldBindJSON(p); err != nil {
+		ResponseError(c, CodeInvalidParam)
+		return
+	}
+	if err := logic.UpdateUserProfile(userID, p); err != nil {
+		zap.L().Error("logic.UpdateUserProfile failed", zap.Error(err))
+		ResponseError(c, CodeServerBusy)
+		return
+	}
+	ResponseSuccess(c, nil)
+}
+
+// GetUserPostsHandler 获取指定用户发布的帖子
+// @Summary 获取用户发布的帖子
+// @Description 分页获取指定用户发布的帖子列表
+// @Tags 用户相关接口
+// @Accept application/json
+// @Produce application/json
+// @Param Authorization header string true "Bearer 用户 token 令牌"
+// @Param id path int true "用户ID"
+// @Param page query int false "页码，默认1"
+// @Param size query int false "页容量，默认10"
+// @Security ApiKeyAuth
+// @Success 200 {object} controller.ResponseData{data=[]models.ApiPostDetail}
+// @Router /api/v1/user/{id}/posts [get]
+func GetUserPostsHandler(c *gin.Context) {
+	userID, err := strconv.ParseInt(c.Param("id"), 10, 64)
+	if err != nil {
+		ResponseError(c, CodeInvalidParam)
+		return
+	}
+	page, size := GetPageInfo(c)
+	data, err := logic.GetUserPosts(userID, page, size)
+	if err != nil {
+		zap.L().Error("logic.GetUserPosts failed", zap.Error(err))
+		ResponseError(c, CodeServerBusy)
+		return
+	}
+	ResponseSuccess(c, data)
+}
+
+// GetUserCollectedPostsHandler 获取用户收藏的帖子（仅本人可见）
+// @Summary 获取用户收藏的帖子
+// @Description 分页获取当前登录用户收藏的帖子列表
+// @Tags 用户相关接口
+// @Accept application/json
+// @Produce application/json
+// @Param Authorization header string true "Bearer 用户 token 令牌"
+// @Param id path int true "用户ID"
+// @Param page query int false "页码，默认1"
+// @Param size query int false "页容量，默认10"
+// @Security ApiKeyAuth
+// @Success 200 {object} controller.ResponseData{data=[]models.ApiPostDetail}
+// @Router /api/v1/user/{id}/collections [get]
+func GetUserCollectedPostsHandler(c *gin.Context) {
+	userID, err := strconv.ParseInt(c.Param("id"), 10, 64)
+	if err != nil {
+		ResponseError(c, CodeInvalidParam)
+		return
+	}
+	currentID, err := GetCurrentUser(c)
+	if err != nil || currentID != userID {
+		ResponseSuccess(c, make([]*models.ApiPostDetail, 0))
+		return
+	}
+	page, size := GetPageInfo(c)
+	data, err := logic.GetUserCollectedPosts(userID, page, size)
+	if err != nil {
+		zap.L().Error("logic.GetUserCollectedPosts failed", zap.Error(err))
+		ResponseError(c, CodeServerBusy)
+		return
+	}
+	ResponseSuccess(c, data)
+}
+
+// GetUserLikedPostsHandler 获取用户点赞的帖子（仅本人可见）
+// @Summary 获取用户点赞的帖子
+// @Description 分页获取当前登录用户点赞的帖子列表
+// @Tags 用户相关接口
+// @Accept application/json
+// @Produce application/json
+// @Param Authorization header string true "Bearer 用户 token 令牌"
+// @Param id path int true "用户ID"
+// @Param page query int false "页码，默认1"
+// @Param size query int false "页容量，默认10"
+// @Security ApiKeyAuth
+// @Success 200 {object} controller.ResponseData{data=[]models.ApiPostDetail}
+// @Router /api/v1/user/{id}/likes [get]
+func GetUserLikedPostsHandler(c *gin.Context) {
+	userID, err := strconv.ParseInt(c.Param("id"), 10, 64)
+	if err != nil {
+		ResponseError(c, CodeInvalidParam)
+		return
+	}
+	currentID, err := GetCurrentUser(c)
+	if err != nil || currentID != userID {
+		ResponseSuccess(c, make([]*models.ApiPostDetail, 0))
+		return
+	}
+	page, size := GetPageInfo(c)
+	data, err := logic.GetUserLikedPosts(userID, page, size)
+	if err != nil {
+		zap.L().Error("logic.GetUserLikedPosts failed", zap.Error(err))
+		ResponseError(c, CodeServerBusy)
+		return
+	}
+	ResponseSuccess(c, data)
 }

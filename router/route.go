@@ -52,6 +52,13 @@ func SetupRouter(mode string) *gin.Engine {
 		// 0. 媒体上传
 		v1.POST("/upload", controller.UploadHandler)
 
+		// 0. 个人资料与用户主页
+		v1.GET("/user/:id", controller.UserProfileHandler)
+		v1.PUT("/profile", controller.UpdateProfileHandler)
+		v1.GET("/user/:id/posts", controller.GetUserPostsHandler)
+		v1.GET("/user/:id/collections", controller.GetUserCollectedPostsHandler)
+		v1.GET("/user/:id/likes", controller.GetUserLikedPostsHandler)
+
 		// 1. 话题（社区）相关
 		v1.GET("/community", controller.CommunityHandler)
 		v1.GET("/community/:id", controller.CommunityDetailHandler)

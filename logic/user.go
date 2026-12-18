@@ -104,3 +104,13 @@ func Logout(userID int64) error {
 	key := "refresh_token:" + strconv.FormatInt(userID, 10)
 	return redis.GetClient().Del(context.Background(), key).Err()
 }
+
+// GetUserProfile 获取个人资料
+func GetUserProfile(userID int64) (*models.UserProfile, error) {
+	return mysql.GetUserProfile(userID)
+}
+
+// UpdateUserProfile 更新个人资料
+func UpdateUserProfile(userID int64, p *models.ParamUpdateUserProfile) error {
+	return mysql.UpdateUserProfile(userID, p)
+}

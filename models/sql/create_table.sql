@@ -5,7 +5,6 @@ CREATE TABLE `user` (
     `username` varchar(64) COLLATE utf8mb4_general_ci NOT NULL ,
     `password` varchar(64) COLLATE utf8mb4_general_ci NOT NULL ,
     `email` varchar(64) COLLATE utf8mb4_general_ci,
-    `gender` tinyint(4) NOT NULL DEFAULT '0',
     `create_time` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
     `update_time` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (`id`),
@@ -127,3 +126,12 @@ CREATE TABLE `post_comment` (
 -- ================================================
 ALTER TABLE `post`
     ADD COLUMN `media` VARCHAR(4096) NOT NULL DEFAULT '' COMMENT '媒体JSON数组，如 [{"type":"image","url":"..."}]';
+
+
+-- ================================================
+-- 6. 用户个人资料列（头像/简介）
+-- 已有库需执行下面的 ALTER；新库可直接把这两列加进 user 建表语句
+-- ================================================
+ALTER TABLE `user`
+    ADD COLUMN `avatar` VARCHAR(255) NOT NULL DEFAULT '' AFTER `email`,
+    ADD COLUMN `bio`    VARCHAR(255) NOT NULL DEFAULT '' AFTER `avatar`;

@@ -61,3 +61,9 @@ type FeedImpressionRequest struct {
 //type ParamCommunityPostList struct {
 //	*ParamPostList
 //}
+
+// ParamUpdateUserProfile 更新个人资料
+type ParamUpdateUserProfile struct {
+	Avatar string `json:"avatar" binding:"max=255"`
+	Bio    string `json:"bio" binding:"max=255"`
+}
